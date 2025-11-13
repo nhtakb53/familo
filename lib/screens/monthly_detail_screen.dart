@@ -34,12 +34,12 @@ class _MonthlyDetailScreenState extends State<MonthlyDetailScreen> {
           }
 
           return ListView(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(12),
             children: [
               _buildIncomeCard(context, service, page),
-              const SizedBox(height: 16),
+              const SizedBox(height: 10),
               _buildStatisticsCard(page),
-              const SizedBox(height: 16),
+              const SizedBox(height: 10),
               _buildExpensesSection(context, service, page),
             ],
           );
@@ -65,7 +65,7 @@ class _MonthlyDetailScreenState extends State<MonthlyDetailScreen> {
         side: BorderSide(color: Colors.grey.shade200, width: 1),
       ),
       child: Padding(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.all(14),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -75,39 +75,41 @@ class _MonthlyDetailScreenState extends State<MonthlyDetailScreen> {
                 Row(
                   children: [
                     Container(
-                      padding: const EdgeInsets.all(8),
+                      padding: const EdgeInsets.all(6),
                       decoration: BoxDecoration(
                         color: Colors.blue.shade50,
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: BorderRadius.circular(6),
                         border: Border.all(color: Colors.blue.shade200, width: 1),
                       ),
                       child: const Icon(
                         Icons.account_balance_wallet,
                         color: Colors.blue,
-                        size: 24,
+                        size: 18,
                       ),
                     ),
-                    const SizedBox(width: 12),
+                    const SizedBox(width: 10),
                     const Text(
                       '월 수입',
                       style: TextStyle(
-                        fontSize: 18,
+                        fontSize: 15,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
                   ],
                 ),
                 IconButton(
-                  icon: const Icon(Icons.edit),
+                  icon: const Icon(Icons.edit, size: 20),
                   onPressed: () => _showEditIncomeDialog(context, service, page),
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(),
                 ),
               ],
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 8),
             Text(
               '${currencyFormat.format(page.income)}원',
               style: const TextStyle(
-                fontSize: 28,
+                fontSize: 22,
                 fontWeight: FontWeight.bold,
                 color: Colors.blue,
               ),
@@ -129,7 +131,7 @@ class _MonthlyDetailScreenState extends State<MonthlyDetailScreen> {
         side: BorderSide(color: Colors.grey.shade200, width: 1),
       ),
       child: Container(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(12),
           gradient: LinearGradient(
@@ -178,7 +180,7 @@ class _MonthlyDetailScreenState extends State<MonthlyDetailScreen> {
         Text(
           label,
           style: TextStyle(
-            fontSize: isBold ? 16 : 15,
+            fontSize: isBold ? 13 : 12,
             fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
             color: Colors.grey[700],
           ),
@@ -186,7 +188,7 @@ class _MonthlyDetailScreenState extends State<MonthlyDetailScreen> {
         Text(
           '${format.format(amount)}원',
           style: TextStyle(
-            fontSize: isBold ? 18 : 16,
+            fontSize: isBold ? 15 : 13,
             fontWeight: isBold ? FontWeight.bold : FontWeight.w600,
             color: color,
           ),
@@ -206,20 +208,20 @@ class _MonthlyDetailScreenState extends State<MonthlyDetailScreen> {
             const Text(
               '지출 내역',
               style: TextStyle(
-                fontSize: 20,
+                fontSize: 16,
                 fontWeight: FontWeight.bold,
               ),
             ),
             Text(
               '${page.expenses.length}건',
               style: TextStyle(
-                fontSize: 16,
+                fontSize: 13,
                 color: Colors.grey[600],
               ),
             ),
           ],
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 10),
         if (page.expenses.isEmpty)
           Card(
             elevation: 1,
@@ -229,20 +231,20 @@ class _MonthlyDetailScreenState extends State<MonthlyDetailScreen> {
               side: BorderSide(color: Colors.grey.shade200, width: 1),
             ),
             child: Padding(
-              padding: const EdgeInsets.all(32),
+              padding: const EdgeInsets.all(24),
               child: Center(
                 child: Column(
                   children: [
                     Icon(
                       Icons.receipt_long,
-                      size: 48,
+                      size: 36,
                       color: Colors.grey[400],
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 8),
                     Text(
                       '등록된 지출이 없습니다',
                       style: TextStyle(
-                        fontSize: 16,
+                        fontSize: 13,
                         color: Colors.grey[600],
                       ),
                     ),
@@ -619,40 +621,43 @@ class _ExpenseCard extends StatelessWidget {
         side: BorderSide(color: Colors.grey.shade200, width: 1),
       ),
       child: ListTile(
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         leading: CircleAvatar(
           backgroundColor: expense.paidBy == '남편'
               ? Colors.blue.shade50
               : Colors.pink.shade50,
+          radius: 18,
           child: Icon(
             Icons.receipt,
             color: expense.paidBy == '남편' ? Colors.blue : Colors.pink,
+            size: 18,
           ),
         ),
         title: Text(
           expense.name,
           style: const TextStyle(
             fontWeight: FontWeight.bold,
-            fontSize: 16,
+            fontSize: 14,
           ),
         ),
         subtitle: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const SizedBox(height: 4),
+            const SizedBox(height: 3),
             Text(
               expense.paidBy,
               style: TextStyle(
+                fontSize: 12,
                 color: expense.paidBy == '남편' ? Colors.blue : Colors.pink,
                 fontWeight: FontWeight.w600,
               ),
             ),
             if (expense.memo != null && expense.memo!.isNotEmpty) ...[
-              const SizedBox(height: 4),
+              const SizedBox(height: 3),
               Text(
                 expense.memo!,
                 style: TextStyle(
-                  fontSize: 12,
+                  fontSize: 11,
                   color: Colors.grey[600],
                 ),
               ),
@@ -665,22 +670,23 @@ class _ExpenseCard extends StatelessWidget {
             Text(
               '${currencyFormat.format(expense.amount)}원',
               style: const TextStyle(
-                fontSize: 16,
+                fontSize: 14,
                 fontWeight: FontWeight.bold,
                 color: Colors.orange,
               ),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: 4),
             PopupMenuButton(
-              icon: const Icon(Icons.more_vert),
+              icon: const Icon(Icons.more_vert, size: 20),
+              padding: EdgeInsets.zero,
               itemBuilder: (context) => [
                 const PopupMenuItem(
                   value: 'edit',
                   child: Row(
                     children: [
-                      Icon(Icons.edit, size: 20),
+                      Icon(Icons.edit, size: 18),
                       SizedBox(width: 8),
-                      Text('수정'),
+                      Text('수정', style: TextStyle(fontSize: 13)),
                     ],
                   ),
                 ),
@@ -688,9 +694,9 @@ class _ExpenseCard extends StatelessWidget {
                   value: 'delete',
                   child: Row(
                     children: [
-                      Icon(Icons.delete, size: 20, color: Colors.red),
+                      Icon(Icons.delete, size: 18, color: Colors.red),
                       SizedBox(width: 8),
-                      Text('삭제', style: TextStyle(color: Colors.red)),
+                      Text('삭제', style: TextStyle(color: Colors.red, fontSize: 13)),
                     ],
                   ),
                 ),

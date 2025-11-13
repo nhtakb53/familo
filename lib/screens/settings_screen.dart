@@ -74,7 +74,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       body: Consumer<MonthlyPageService>(
         builder: (context, service, child) {
           return ListView(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(12),
             children: [
               // Default Income Section
               Card(
@@ -85,36 +85,36 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   side: BorderSide(color: Colors.grey.shade200, width: 1),
                 ),
                 child: Padding(
-                  padding: const EdgeInsets.all(20),
+                  padding: const EdgeInsets.all(14),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Row(
                         children: [
                           Container(
-                            padding: const EdgeInsets.all(8),
+                            padding: const EdgeInsets.all(6),
                             decoration: BoxDecoration(
                               color: Colors.deepPurple.shade50,
-                              borderRadius: BorderRadius.circular(8),
+                              borderRadius: BorderRadius.circular(6),
                               border: Border.all(color: Colors.deepPurple.shade200, width: 1),
                             ),
                             child: const Icon(
                               Icons.attach_money,
                               color: Colors.deepPurple,
-                              size: 24,
+                              size: 18,
                             ),
                           ),
-                          const SizedBox(width: 12),
+                          const SizedBox(width: 10),
                           const Text(
                             '기본 월 수입',
                             style: TextStyle(
-                              fontSize: 20,
+                              fontSize: 16,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
                         ],
                       ),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: 12),
                       TextField(
                         controller: _incomeController,
                         decoration: InputDecoration(
@@ -152,17 +152,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         child: ElevatedButton(
                           onPressed: () => _saveDefaultIncome(service),
                           style: ElevatedButton.styleFrom(
-                            padding: const EdgeInsets.symmetric(vertical: 14),
+                            padding: const EdgeInsets.symmetric(vertical: 12),
                             backgroundColor: Colors.deepPurple,
                             foregroundColor: Colors.white,
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(10),
                             ),
                           ),
                           child: const Text(
                             '저장',
                             style: TextStyle(
-                              fontSize: 16,
+                              fontSize: 14,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
@@ -172,7 +172,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                 ),
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: 12),
 
               // Default Expense Categories Section
               Card(
@@ -183,36 +183,36 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   side: BorderSide(color: Colors.grey.shade200, width: 1),
                 ),
                 child: Padding(
-                  padding: const EdgeInsets.all(20),
+                  padding: const EdgeInsets.all(14),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Row(
                         children: [
                           Container(
-                            padding: const EdgeInsets.all(8),
+                            padding: const EdgeInsets.all(6),
                             decoration: BoxDecoration(
                               color: Colors.orange.shade50,
-                              borderRadius: BorderRadius.circular(8),
+                              borderRadius: BorderRadius.circular(6),
                               border: Border.all(color: Colors.orange.shade200, width: 1),
                             ),
                             child: const Icon(
                               Icons.category,
                               color: Colors.orange,
-                              size: 24,
+                              size: 18,
                             ),
                           ),
-                          const SizedBox(width: 12),
+                          const SizedBox(width: 10),
                           const Text(
                             '기본 지출 항목',
                             style: TextStyle(
-                              fontSize: 20,
+                              fontSize: 16,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
                         ],
                       ),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: 12),
                       Row(
                         children: [
                           Expanded(
@@ -234,27 +234,27 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             onPressed: () => _addCategory(service),
                             style: ElevatedButton.styleFrom(
                               padding: const EdgeInsets.symmetric(
-                                  horizontal: 20, vertical: 18),
+                                  horizontal: 16, vertical: 14),
                               backgroundColor: Colors.orange,
                               foregroundColor: Colors.white,
                               shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
+                                borderRadius: BorderRadius.circular(10),
                               ),
                             ),
                             child: const Text(
                               '추가',
-                              style: TextStyle(fontWeight: FontWeight.bold),
+                              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
                             ),
                           ),
                         ],
                       ),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: 12),
                       if (service.settings.defaultExpenseCategories.isEmpty)
                         Container(
-                          padding: const EdgeInsets.all(16),
+                          padding: const EdgeInsets.all(14),
                           decoration: BoxDecoration(
                             color: Colors.grey.shade50,
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(10),
                             border: Border.all(color: Colors.grey.shade200, width: 1),
                           ),
                           child: const Center(
@@ -262,15 +262,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               '등록된 기본 지출 항목이 없습니다',
                               style: TextStyle(
                                 color: Colors.grey,
-                                fontSize: 14,
+                                fontSize: 12,
                               ),
                             ),
                           ),
                         )
                       else
                         Wrap(
-                          spacing: 8,
-                          runSpacing: 8,
+                          spacing: 6,
+                          runSpacing: 6,
                           children: service.settings.defaultExpenseCategories
                               .map((category) {
                             return Chip(
@@ -278,12 +278,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                 category,
                                 style: const TextStyle(
                                   fontWeight: FontWeight.w600,
+                                  fontSize: 12,
                                 ),
                               ),
                               deleteIcon: const Icon(
                                 Icons.close,
-                                size: 18,
+                                size: 16,
                               ),
+                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                              materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                               onDeleted: () =>
                                   _removeCategory(service, category),
                               backgroundColor: Colors.orange.shade50,

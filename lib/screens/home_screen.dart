@@ -43,22 +43,22 @@ class HomeScreen extends StatelessWidget {
                 children: [
                   Icon(
                     Icons.calendar_today,
-                    size: 64,
+                    size: 48,
                     color: Colors.grey[400],
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 12),
                   Text(
                     '월별 페이지가 없습니다',
                     style: TextStyle(
-                      fontSize: 18,
+                      fontSize: 15,
                       color: Colors.grey[600],
                     ),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 6),
                   Text(
                     '앱을 다시 시작하면 현재 월이 자동 생성됩니다',
                     style: TextStyle(
-                      fontSize: 14,
+                      fontSize: 12,
                       color: Colors.grey[500],
                     ),
                   ),
@@ -68,7 +68,7 @@ class HomeScreen extends StatelessWidget {
           }
 
           return ListView.builder(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(12),
             itemCount: service.monthlyPages.length,
             itemBuilder: (context, index) {
               final page = service.monthlyPages[index];
@@ -190,20 +190,20 @@ class _MonthlyPageCard extends StatelessWidget {
 
     return Card(
       elevation: isCurrentMonth ? 3 : 1,
-      margin: const EdgeInsets.only(bottom: 16),
+      margin: const EdgeInsets.only(bottom: 10),
       color: Colors.white,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(12),
         side: isCurrentMonth
             ? const BorderSide(color: Colors.deepPurple, width: 2)
             : BorderSide(color: Colors.grey.shade200, width: 1),
       ),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(12),
         child: Container(
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(12),
             gradient: isCurrentMonth
                 ? LinearGradient(
                     colors: [
@@ -216,7 +216,7 @@ class _MonthlyPageCard extends StatelessWidget {
                 : null,
             color: isCurrentMonth ? null : Colors.white,
           ),
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.all(14),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -226,12 +226,12 @@ class _MonthlyPageCard extends StatelessWidget {
                   Row(
                     children: [
                       Container(
-                        padding: const EdgeInsets.all(8),
+                        padding: const EdgeInsets.all(6),
                         decoration: BoxDecoration(
                           color: isCurrentMonth
                               ? Colors.deepPurple
                               : Colors.grey.shade100,
-                          borderRadius: BorderRadius.circular(8),
+                          borderRadius: BorderRadius.circular(6),
                           border: Border.all(
                             color: isCurrentMonth
                                 ? Colors.deepPurple
@@ -242,17 +242,17 @@ class _MonthlyPageCard extends StatelessWidget {
                         child: Icon(
                           Icons.calendar_month,
                           color: isCurrentMonth ? Colors.white : Colors.grey.shade700,
-                          size: 24,
+                          size: 18,
                         ),
                       ),
-                      const SizedBox(width: 12),
+                      const SizedBox(width: 10),
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
                             '${page.year}년 ${page.month}월',
                             style: TextStyle(
-                              fontSize: 20,
+                              fontSize: 16,
                               fontWeight: FontWeight.bold,
                               color: isCurrentMonth
                                   ? Colors.deepPurple
@@ -262,17 +262,17 @@ class _MonthlyPageCard extends StatelessWidget {
                           if (isCurrentMonth)
                             Container(
                               padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
-                                vertical: 2,
+                                horizontal: 6,
+                                vertical: 1,
                               ),
                               decoration: BoxDecoration(
                                 color: Colors.deepPurple,
-                                borderRadius: BorderRadius.circular(4),
+                                borderRadius: BorderRadius.circular(3),
                               ),
                               child: const Text(
                                 '이번 달',
                                 style: TextStyle(
-                                  fontSize: 11,
+                                  fontSize: 9,
                                   color: Colors.white,
                                   fontWeight: FontWeight.bold,
                                 ),
@@ -288,12 +288,12 @@ class _MonthlyPageCard extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 12),
               Container(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
                   color: Colors.grey.shade50,
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(10),
                   border: Border.all(color: Colors.grey.shade200, width: 1),
                 ),
                 child: Column(
@@ -312,22 +312,22 @@ class _MonthlyPageCard extends StatelessWidget {
                       Colors.orange,
                       currencyFormat,
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 6),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.end,
                       children: [
                         Text(
                           '남편: ${currencyFormat.format(page.husbandExpenses)}원',
                           style: TextStyle(
-                            fontSize: 13,
+                            fontSize: 11,
                             color: Colors.grey[600],
                           ),
                         ),
-                        const SizedBox(width: 16),
+                        const SizedBox(width: 12),
                         Text(
                           '아내: ${currencyFormat.format(page.wifeExpenses)}원',
                           style: TextStyle(
-                            fontSize: 13,
+                            fontSize: 11,
                             color: Colors.grey[600],
                           ),
                         ),
@@ -364,7 +364,7 @@ class _MonthlyPageCard extends StatelessWidget {
         Text(
           label,
           style: TextStyle(
-            fontSize: isBold ? 16 : 15,
+            fontSize: isBold ? 13 : 12,
             fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
             color: Colors.grey[700],
           ),
@@ -372,7 +372,7 @@ class _MonthlyPageCard extends StatelessWidget {
         Text(
           '${format.format(amount)}원',
           style: TextStyle(
-            fontSize: isBold ? 18 : 16,
+            fontSize: isBold ? 15 : 13,
             fontWeight: isBold ? FontWeight.bold : FontWeight.w600,
             color: color,
           ),
