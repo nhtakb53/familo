@@ -300,7 +300,7 @@ class _MonthlyPageCard extends StatelessWidget {
                   children: [
                     _buildAmountRow(
                       '수입',
-                      page.income,
+                      page.totalIncome,
                       Colors.blue,
                       currencyFormat,
                       isBold: true,

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../services/monthly_page_service.dart';
+import '../models/fixed_expense.dart';
 import 'package:intl/intl.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -12,29 +13,41 @@ class SettingsScreen extends StatefulWidget {
 }
 
 class _SettingsScreenState extends State<SettingsScreen> {
-  final _incomeController = TextEditingController();
-  final _categoryController = TextEditingController();
+  final _husbandIncomeController = TextEditingController();
+  final _wifeIncomeController = TextEditingController();
+  final _expenseNameController = TextEditingController();
+  final _expenseAmountController = TextEditingController();
   final _currencyFormat = NumberFormat('#,###');
 
   @override
   void initState() {
     super.initState();
     final service = Provider.of<MonthlyPageService>(context, listen: false);
-    _incomeController.text =
-        _currencyFormat.format(service.settings.defaultIncome);
+    _husbandIncomeController.text =
+        _currencyFormat.format(service.settings.defaultHusbandIncome);
+    _wifeIncomeController.text =
+        _currencyFormat.format(service.settings.defaultWifeIncome);
   }
 
   @override
   void dispose() {
-    _incomeController.dispose();
-    _categoryController.dispose();
+    _husbandIncomeController.dispose();
+    _wifeIncomeController.dispose();
+    _expenseNameController.dispose();
+    _expenseAmountController.dispose();
     super.dispose();
   }
 
-  Future<void> _saveDefaultIncome(MonthlyPageService service) async {
-    final text = _incomeController.text.replaceAll(',', '');
-    final income = double.tryParse(text) ?? 0;
-    await service.updateDefaultIncome(income);
+  Future<void> _saveDefaultIncomes(MonthlyPageService service) async {
+    final husbandText = _husbandIncomeController.text.replaceAll(',', '');
+    final husbandIncome = double.tryParse(husbandText) ?? 0;
+
+    final wifeText = _wifeIncomeController.text.replaceAll(',', '');
+    final wifeIncome = double.tryParse(wifeText) ?? 0;
+
+    await service.updateDefaultHusbandIncome(husbandIncome);
+    await service.updateDefaultWifeIncome(wifeIncome);
+
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('기본 수입이 저장되었습니다')),
@@ -42,24 +55,115 @@ class _SettingsScreenState extends State<SettingsScreen> {
     }
   }
 
-  Future<void> _addCategory(MonthlyPageService service) async {
-    if (_categoryController.text.trim().isEmpty) return;
+  Future<void> _addFixedExpense(MonthlyPageService service) async {
+    if (_expenseNameController.text.trim().isEmpty) return;
+    final amountText = _expenseAmountController.text.replaceAll(',', '');
+    final amount = double.tryParse(amountText) ?? 0;
+    if (amount <= 0) return;
 
-    final categories =
-        List<String>.from(service.settings.defaultExpenseCategories);
-    if (!categories.contains(_categoryController.text.trim())) {
-      categories.add(_categoryController.text.trim());
-      await service.updateDefaultExpenseCategories(categories);
-      _categoryController.clear();
-    }
+    final expenses = List<FixedExpense>.from(service.settings.defaultFixedExpenses);
+    final newExpense = FixedExpense(
+      name: _expenseNameController.text.trim(),
+      amount: amount,
+    );
+
+    expenses.add(newExpense);
+    await service.updateDefaultFixedExpenses(expenses);
+    _expenseNameController.clear();
+    _expenseAmountController.clear();
   }
 
-  Future<void> _removeCategory(
-      MonthlyPageService service, String category) async {
-    final categories =
-        List<String>.from(service.settings.defaultExpenseCategories);
-    categories.remove(category);
-    await service.updateDefaultExpenseCategories(categories);
+  Future<void> _removeFixedExpense(
+      MonthlyPageService service, FixedExpense expense) async {
+    final expenses = List<FixedExpense>.from(service.settings.defaultFixedExpenses);
+    expenses.removeWhere((e) => e.name == expense.name && e.amount == expense.amount);
+    await service.updateDefaultFixedExpenses(expenses);
+  }
+
+  Future<void> _editFixedExpense(
+      MonthlyPageService service, FixedExpense oldExpense) async {
+    final nameController = TextEditingController(text: oldExpense.name);
+    final amountController = TextEditingController(
+      text: _currencyFormat.format(oldExpense.amount),
+    );
+
+    final result = await showDialog<FixedExpense>(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: const Text('고정 지출 수정'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                controller: nameController,
+                decoration: const InputDecoration(
+                  labelText: '항목 이름',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: amountController,
+                decoration: const InputDecoration(
+                  labelText: '금액',
+                  suffixText: '원',
+                  border: OutlineInputBorder(),
+                ),
+                keyboardType: TextInputType.number,
+                inputFormatters: [
+                  FilteringTextInputFormatter.digitsOnly,
+                  TextInputFormatter.withFunction((oldValue, newValue) {
+                    if (newValue.text.isEmpty) return newValue;
+                    final number = int.tryParse(newValue.text);
+                    if (number == null) return oldValue;
+                    final formatted = _currencyFormat.format(number);
+                    return TextEditingValue(
+                      text: formatted,
+                      selection: TextSelection.collapsed(offset: formatted.length),
+                    );
+                  }),
+                ],
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('취소'),
+            ),
+            ElevatedButton(
+              onPressed: () {
+                if (nameController.text.trim().isEmpty) return;
+                final amountText = amountController.text.replaceAll(',', '');
+                final amount = double.tryParse(amountText) ?? 0;
+                if (amount <= 0) return;
+
+                Navigator.pop(
+                  context,
+                  FixedExpense(
+                    name: nameController.text.trim(),
+                    amount: amount,
+                  ),
+                );
+              },
+              child: const Text('저장'),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (result != null) {
+      final expenses = List<FixedExpense>.from(service.settings.defaultFixedExpenses);
+      final index = expenses.indexWhere(
+        (e) => e.name == oldExpense.name && e.amount == oldExpense.amount,
+      );
+      if (index != -1) {
+        expenses[index] = result;
+        await service.updateDefaultFixedExpenses(expenses);
+      }
+    }
   }
 
   @override
@@ -116,15 +220,55 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ),
                       const SizedBox(height: 12),
                       TextField(
-                        controller: _incomeController,
+                        controller: _husbandIncomeController,
                         decoration: InputDecoration(
-                          labelText: '금액',
+                          labelText: '남편 수입',
                           suffixText: '원',
                           border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(10),
                           ),
                           filled: true,
-                          fillColor: Colors.grey.shade50,
+                          fillColor: Colors.blue.shade50,
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 12,
+                          ),
+                        ),
+                        keyboardType: TextInputType.number,
+                        inputFormatters: [
+                          FilteringTextInputFormatter.digitsOnly,
+                          TextInputFormatter.withFunction((oldValue, newValue) {
+                            if (newValue.text.isEmpty) {
+                              return newValue;
+                            }
+                            final number = int.tryParse(newValue.text);
+                            if (number == null) {
+                              return oldValue;
+                            }
+                            final formatted = _currencyFormat.format(number);
+                            return TextEditingValue(
+                              text: formatted,
+                              selection: TextSelection.collapsed(
+                                  offset: formatted.length),
+                            );
+                          }),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      TextField(
+                        controller: _wifeIncomeController,
+                        decoration: InputDecoration(
+                          labelText: '아내 수입',
+                          suffixText: '원',
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          filled: true,
+                          fillColor: Colors.pink.shade50,
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 12,
+                          ),
                         ),
                         keyboardType: TextInputType.number,
                         inputFormatters: [
@@ -150,7 +294,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       SizedBox(
                         width: double.infinity,
                         child: ElevatedButton(
-                          onPressed: () => _saveDefaultIncome(service),
+                          onPressed: () => _saveDefaultIncomes(service),
                           style: ElevatedButton.styleFrom(
                             padding: const EdgeInsets.symmetric(vertical: 12),
                             backgroundColor: Colors.deepPurple,
@@ -204,7 +348,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           ),
                           const SizedBox(width: 10),
                           const Text(
-                            '기본 지출 항목',
+                            '고정 지출 항목',
                             style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.bold,
@@ -213,25 +357,60 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         ],
                       ),
                       const SizedBox(height: 12),
+                      TextField(
+                        controller: _expenseNameController,
+                        decoration: InputDecoration(
+                          labelText: '항목 이름',
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          filled: true,
+                          fillColor: Colors.grey.shade50,
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 12,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
                       Row(
                         children: [
                           Expanded(
                             child: TextField(
-                              controller: _categoryController,
+                              controller: _expenseAmountController,
                               decoration: InputDecoration(
-                                labelText: '항목 이름',
+                                labelText: '금액',
+                                suffixText: '원',
                                 border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(12),
+                                  borderRadius: BorderRadius.circular(10),
                                 ),
                                 filled: true,
                                 fillColor: Colors.grey.shade50,
+                                contentPadding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 12,
+                                ),
                               ),
-                              onSubmitted: (_) => _addCategory(service),
+                              keyboardType: TextInputType.number,
+                              inputFormatters: [
+                                FilteringTextInputFormatter.digitsOnly,
+                                TextInputFormatter.withFunction((oldValue, newValue) {
+                                  if (newValue.text.isEmpty) return newValue;
+                                  final number = int.tryParse(newValue.text);
+                                  if (number == null) return oldValue;
+                                  final formatted = _currencyFormat.format(number);
+                                  return TextEditingValue(
+                                    text: formatted,
+                                    selection: TextSelection.collapsed(
+                                        offset: formatted.length),
+                                  );
+                                }),
+                              ],
                             ),
                           ),
                           const SizedBox(width: 8),
                           ElevatedButton(
-                            onPressed: () => _addCategory(service),
+                            onPressed: () => _addFixedExpense(service),
                             style: ElevatedButton.styleFrom(
                               padding: const EdgeInsets.symmetric(
                                   horizontal: 16, vertical: 14),
@@ -249,7 +428,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         ],
                       ),
                       const SizedBox(height: 12),
-                      if (service.settings.defaultExpenseCategories.isEmpty)
+                      if (service.settings.defaultFixedExpenses.isEmpty)
                         Container(
                           padding: const EdgeInsets.all(14),
                           decoration: BoxDecoration(
@@ -259,7 +438,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           ),
                           child: const Center(
                             child: Text(
-                              '등록된 기본 지출 항목이 없습니다',
+                              '등록된 고정 지출 항목이 없습니다',
                               style: TextStyle(
                                 color: Colors.grey,
                                 fontSize: 12,
@@ -268,32 +447,63 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           ),
                         )
                       else
-                        Wrap(
-                          spacing: 6,
-                          runSpacing: 6,
-                          children: service.settings.defaultExpenseCategories
-                              .map((category) {
-                            return Chip(
-                              label: Text(
-                                category,
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.w600,
-                                  fontSize: 12,
+                        Column(
+                          children: service.settings.defaultFixedExpenses
+                              .map((expense) {
+                            return Container(
+                              margin: const EdgeInsets.only(bottom: 6),
+                              padding: const EdgeInsets.all(10),
+                              decoration: BoxDecoration(
+                                color: Colors.orange.shade50,
+                                borderRadius: BorderRadius.circular(8),
+                                border: Border.all(
+                                  color: Colors.orange.shade300,
+                                  width: 1,
                                 ),
                               ),
-                              deleteIcon: const Icon(
-                                Icons.close,
-                                size: 16,
-                              ),
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                              materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                              onDeleted: () =>
-                                  _removeCategory(service, category),
-                              backgroundColor: Colors.orange.shade50,
-                              deleteIconColor: Colors.orange.shade700,
-                              side: BorderSide(
-                                color: Colors.orange.shade300,
-                                width: 1,
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          expense.name,
+                                          style: const TextStyle(
+                                            fontWeight: FontWeight.w600,
+                                            fontSize: 13,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 2),
+                                        Text(
+                                          '${_currencyFormat.format(expense.amount)}원',
+                                          style: TextStyle(
+                                            fontSize: 12,
+                                            color: Colors.orange.shade700,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  IconButton(
+                                    icon: const Icon(Icons.edit, size: 18),
+                                    onPressed: () => _editFixedExpense(service, expense),
+                                    padding: EdgeInsets.zero,
+                                    constraints: const BoxConstraints(),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  IconButton(
+                                    icon: Icon(
+                                      Icons.close,
+                                      size: 18,
+                                      color: Colors.orange.shade700,
+                                    ),
+                                    onPressed: () => _removeFixedExpense(service, expense),
+                                    padding: EdgeInsets.zero,
+                                    constraints: const BoxConstraints(),
+                                  ),
+                                ],
                               ),
                             );
                           }).toList(),

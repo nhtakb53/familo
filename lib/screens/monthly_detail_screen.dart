@@ -97,22 +97,100 @@ class _MonthlyDetailScreenState extends State<MonthlyDetailScreen> {
                     ),
                   ],
                 ),
-                IconButton(
-                  icon: const Icon(Icons.edit, size: 20),
-                  onPressed: () => _showEditIncomeDialog(context, service, page),
-                  padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints(),
-                ),
               ],
             ),
-            const SizedBox(height: 8),
-            Text(
-              '${currencyFormat.format(page.income)}원',
-              style: const TextStyle(
-                fontSize: 22,
-                fontWeight: FontWeight.bold,
-                color: Colors.blue,
-              ),
+            const SizedBox(height: 10),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Expanded(
+                  child: Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: Colors.blue.shade50,
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: Colors.blue.shade200, width: 1),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            const Text(
+                              '남편',
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                                color: Colors.blue,
+                              ),
+                            ),
+                            IconButton(
+                              icon: const Icon(Icons.edit, size: 16),
+                              onPressed: () => _showEditHusbandIncomeDialog(context, service, page),
+                              padding: EdgeInsets.zero,
+                              constraints: const BoxConstraints(),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          '${currencyFormat.format(page.husbandIncome)}원',
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.blue,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: Colors.pink.shade50,
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: Colors.pink.shade200, width: 1),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            const Text(
+                              '아내',
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                                color: Colors.pink,
+                              ),
+                            ),
+                            IconButton(
+                              icon: const Icon(Icons.edit, size: 16),
+                              onPressed: () => _showEditWifeIncomeDialog(context, service, page),
+                              padding: EdgeInsets.zero,
+                              constraints: const BoxConstraints(),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          '${currencyFormat.format(page.wifeIncome)}원',
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.pink,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
             ),
           ],
         ),
@@ -266,17 +344,17 @@ class _MonthlyDetailScreenState extends State<MonthlyDetailScreen> {
     );
   }
 
-  Future<void> _showEditIncomeDialog(
+  Future<void> _showEditHusbandIncomeDialog(
       BuildContext context, MonthlyPageService service, MonthlyPage page) async {
     final controller = TextEditingController(
-      text: NumberFormat('#,###').format(page.income),
+      text: NumberFormat('#,###').format(page.husbandIncome),
     );
 
     final result = await showDialog<double>(
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
-          title: const Text('월 수입 수정'),
+          title: const Text('남편 수입 수정'),
           content: TextField(
             controller: controller,
             decoration: const InputDecoration(
@@ -318,7 +396,63 @@ class _MonthlyDetailScreenState extends State<MonthlyDetailScreen> {
     );
 
     if (result != null) {
-      await service.updateMonthlyIncome(page.id, result);
+      await service.updateMonthlyHusbandIncome(page.id, result);
+    }
+  }
+
+  Future<void> _showEditWifeIncomeDialog(
+      BuildContext context, MonthlyPageService service, MonthlyPage page) async {
+    final controller = TextEditingController(
+      text: NumberFormat('#,###').format(page.wifeIncome),
+    );
+
+    final result = await showDialog<double>(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: const Text('아내 수입 수정'),
+          content: TextField(
+            controller: controller,
+            decoration: const InputDecoration(
+              labelText: '금액',
+              suffixText: '원',
+            ),
+            keyboardType: TextInputType.number,
+            inputFormatters: [
+              FilteringTextInputFormatter.digitsOnly,
+              TextInputFormatter.withFunction((oldValue, newValue) {
+                if (newValue.text.isEmpty) return newValue;
+                final number = int.tryParse(newValue.text);
+                if (number == null) return oldValue;
+                final formatted = NumberFormat('#,###').format(number);
+                return TextEditingValue(
+                  text: formatted,
+                  selection: TextSelection.collapsed(offset: formatted.length),
+                );
+              }),
+            ],
+            autofocus: true,
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('취소'),
+            ),
+            ElevatedButton(
+              onPressed: () {
+                final text = controller.text.replaceAll(',', '');
+                final income = double.tryParse(text) ?? 0;
+                Navigator.pop(context, income);
+              },
+              child: const Text('저장'),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (result != null) {
+      await service.updateMonthlyWifeIncome(page.id, result);
     }
   }
 

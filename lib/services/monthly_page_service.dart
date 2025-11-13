@@ -5,6 +5,7 @@ import 'package:uuid/uuid.dart';
 import '../models/monthly_page.dart';
 import '../models/shared_expense.dart';
 import '../models/default_settings.dart';
+import '../models/fixed_expense.dart';
 
 class MonthlyPageService extends ChangeNotifier {
   List<MonthlyPage> _monthlyPages = [];
@@ -41,14 +42,19 @@ class MonthlyPageService extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> updateDefaultIncome(double income) async {
-    _settings.defaultIncome = income;
+  Future<void> updateDefaultHusbandIncome(double income) async {
+    _settings.defaultHusbandIncome = income;
     await saveSettings(_settings);
   }
 
-  Future<void> updateDefaultExpenseCategories(List<String> categories) async {
-    _settings.defaultExpenseCategories.clear();
-    _settings.defaultExpenseCategories.addAll(categories);
+  Future<void> updateDefaultWifeIncome(double income) async {
+    _settings.defaultWifeIncome = income;
+    await saveSettings(_settings);
+  }
+
+  Future<void> updateDefaultFixedExpenses(List<FixedExpense> expenses) async {
+    _settings.defaultFixedExpenses.clear();
+    _settings.defaultFixedExpenses.addAll(expenses);
     await saveSettings(_settings);
   }
 
@@ -96,7 +102,8 @@ class MonthlyPageService extends ChangeNotifier {
         id: '',
         year: 0,
         month: 0,
-        income: 0,
+        husbandIncome: 0,
+        wifeIncome: 0,
       ),
     );
 
@@ -104,11 +111,25 @@ class MonthlyPageService extends ChangeNotifier {
       return existing;
     }
 
+    // 고정 지출 항목을 SharedExpense로 변환
+    final fixedExpenses = _settings.defaultFixedExpenses.map((fixed) {
+      return SharedExpense(
+        id: _uuid.v4(),
+        name: fixed.name,
+        amount: fixed.amount,
+        paidBy: '남편', // 기본값, 사용자가 수정 가능
+        date: DateTime(year, month, 1),
+        memo: '고정 지출',
+      );
+    }).toList();
+
     final newPage = MonthlyPage(
       id: _uuid.v4(),
       year: year,
       month: month,
-      income: _settings.defaultIncome,
+      husbandIncome: _settings.defaultHusbandIncome,
+      wifeIncome: _settings.defaultWifeIncome,
+      expenses: fixedExpenses,
     );
 
     _monthlyPages.add(newPage);
@@ -119,10 +140,19 @@ class MonthlyPageService extends ChangeNotifier {
     return newPage;
   }
 
-  Future<void> updateMonthlyIncome(String pageId, double income) async {
+  Future<void> updateMonthlyHusbandIncome(String pageId, double income) async {
     final index = _monthlyPages.indexWhere((page) => page.id == pageId);
     if (index != -1) {
-      _monthlyPages[index].income = income;
+      _monthlyPages[index].husbandIncome = income;
+      await _saveMonthlyPages();
+      notifyListeners();
+    }
+  }
+
+  Future<void> updateMonthlyWifeIncome(String pageId, double income) async {
+    final index = _monthlyPages.indexWhere((page) => page.id == pageId);
+    if (index != -1) {
+      _monthlyPages[index].wifeIncome = income;
       await _saveMonthlyPages();
       notifyListeners();
     }
