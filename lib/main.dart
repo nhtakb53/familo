@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'screens/home_screen.dart';
-import 'services/expense_service.dart';
+import 'services/monthly_page_service.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -16,7 +16,7 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider(
-      create: (context) => ExpenseService(),
+      create: (context) => MonthlyPageService(),
       child: MaterialApp(
         title: 'Familo',
         theme: ThemeData(
@@ -24,6 +24,8 @@ class MyApp extends StatelessWidget {
             seedColor: Colors.deepPurple,
             brightness: Brightness.light,
           ),
+          scaffoldBackgroundColor: Colors.white,
+          cardColor: Colors.white,
           useMaterial3: true,
         ),
         home: const HomeScreen(),
